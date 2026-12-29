@@ -1,5 +1,5 @@
 /* Bump RELEASE on every shell update. Never touch IndexedDB here. */
-const RELEASE = '3.0.0-release';
+const RELEASE = '3.1.0-release';
 const PREFIX = `purohit-mitra:${self.registration.scope}:`;
 const CACHE = PREFIX + RELEASE;
 const ASSETS = [
@@ -12,6 +12,8 @@ const ASSETS = [
   './ui.js',
   './editors.js',
   './backup.js',
+  './i18n.js',
+  './translations-en.js',
   './manifest.json',
   './brand.svg',
   './icon-192.png',

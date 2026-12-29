@@ -3029,3 +3029,71 @@ dialog::backdrop {
     display: none;
   }
 }
+.language-control {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.language-control select {
+  min-height: 42px;
+  max-width: 115px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--maroon);
+  font-size: 13px;
+  padding: 7px 9px;
+  cursor: pointer;
+}
+html[lang='en'] {
+  --font: system-ui, -apple-system, 'Segoe UI', 'Nirmala UI', sans-serif;
+}
+html[lang='en'] .brand strong {
+  font-size: 21px;
+}
+html[lang='en'] .stat .stat-label {
+  font-size: 15px;
+}
+@media (max-width: 479px) {
+  #topbar {
+    padding: 12px 14px;
+  }
+  .topbar-actions {
+    gap: 5px;
+  }
+  .mobile-brand {
+    font-size: 18px;
+    gap: 7px;
+  }
+  .mobile-brand img {
+    width: 30px;
+    height: 30px;
+  }
+  .topbar-search {
+    padding: 6px;
+  }
+  .connection {
+    font-size: 0;
+    gap: 0;
+  }
+  .connection > span {
+    width: 7px;
+    height: 7px;
+  }
+  .language-control select {
+    max-width: 90px;
+    font-size: 12px;
+    padding: 7px 5px;
+  }
+  html[lang='en'] .stat .stat-label {
+    font-size: 12px;
+  }
+  html[lang='en'] .stat p {
+    white-space: normal;
+    min-height: 32px;
+    font-size: 10px;
+  }
+  html[lang='en'] .welcome-banner h2 {
+    font-size: 27px;
+  }
+}

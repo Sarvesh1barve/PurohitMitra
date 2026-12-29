@@ -1,3 +1,4 @@
+import { tr, html, locale, language, setLanguage, labels, categoryLabel } from './i18n.js';
 export const $ = (s) => document.querySelector(s);
 export const $$ = (s) => [...document.querySelectorAll(s)];
 export const e = (value) =>
@@ -44,22 +45,29 @@ const paths = {
 export const icon = (name, cls = '') =>
   `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name] || paths.book}"/></svg>`;
 export const action = (label, name, options = {}) =>
-  `<button type="button" class="${options.class || 'btn secondary'}" data-action="${name}"${options.id ? ` data-id="${e(options.id)}"` : ''}${options.label ? ` aria-label="${e(options.label)}"` : ''}>${options.icon ? icon(options.icon) : ''}${e(label)}</button>`;
+  `<button type="button" class="${options.class || 'btn secondary'}" data-action="${name}"${options.id ? ` data-id="${e(options.id)}"` : ''}${options.label ? ` aria-label="${e(tr(options.label))}"` : ''}>${options.icon ? icon(options.icon) : ''}${e(tr(label))}</button>`;
 export const field = (label, name, value = '', options = {}) =>
-  `<label class="field ${options.class || ''}"><span>${e(label)}${options.required ? ' <span class="required">*</span>' : ''}</span>${options.area ? `<textarea name="${e(name)}" rows="${options.rows || 3}" maxlength="${options.max || 2000}" ${options.required ? 'required' : ''}>${e(value)}</textarea>` : `<input name="${e(name)}" type="${options.type || 'text'}" value="${e(value)}" ${options.required ? 'required' : ''} ${options.type === 'number' ? `min="${options.min ?? 0}" max="${options.max ?? 1000000000}" step="${options.step || 'any'}"` : ''} ${options.type === 'text' || !options.type ? `maxlength="${options.max || 2000}"` : ''} ${options.placeholder ? `placeholder="${e(options.placeholder)}"` : ''} ${options.list ? `list="${e(options.list)}"` : ''} ${options.autocomplete ? `autocomplete="${options.autocomplete}"` : ''} ${options.type === 'date' ? 'min="1900-01-01" max="2200-12-31"' : ''}>`}${options.hint ? `<small>${e(options.hint)}</small>` : ''}</label>`;
+  `<label class="field ${options.class || ''}"><span>${e(tr(label))}${options.required ? ' <span class="required">*</span>' : ''}</span>${options.area ? `<textarea name="${e(name)}" rows="${options.rows || 3}" maxlength="${options.max || 2000}" ${options.required ? 'required' : ''}>${e(value)}</textarea>` : `<input name="${e(name)}" type="${options.type || 'text'}" value="${e(value)}" ${options.required ? 'required' : ''} ${options.type === 'number' ? `min="${options.min ?? 0}" max="${options.max ?? 1000000000}" step="${options.step || 'any'}"` : ''} ${options.type === 'text' || !options.type ? `maxlength="${options.max || 2000}"` : ''} ${options.placeholder ? `placeholder="${e(options.placeholder)}"` : ''} ${options.list ? `list="${e(options.list)}"` : ''} ${options.autocomplete ? `autocomplete="${options.autocomplete}"` : ''} ${options.type === 'date' ? 'min="1900-01-01" max="2200-12-31"' : ''}>`}${options.hint ? `<small>${e(options.hint)}</small>` : ''}</label>`;
 export const select = (label, name, value, options) =>
-  `<label class="field"><span>${e(label)}</span><select name="${name}">${Object.entries(options)
+  `<label class="field"><span>${e(tr(label))}</span><select name="${name}">${Object.entries(options)
     .map(
       ([k, v]) =>
         `<option value="${e(k)}" ${String(value) === k ? 'selected' : ''}>${e(v)}</option>`,
     )
     .join('')}</select></label>`;
 export const checkbox = (label, name, checked = false) =>
-  `<label class="check"><input type="checkbox" name="${name}" ${checked ? 'checked' : ''}><span>${e(label)}</span></label>`;
+  `<label class="check"><input type="checkbox" name="${name}" ${checked ? 'checked' : ''}><span>${e(tr(label))}</span></label>`;
 export const empty = (title, description, button = '') =>
-  `<div class="empty"><div class="empty-symbol">${icon('leaf')}</div><h3>${e(title)}</h3><p>${e(description)}</p>${button}</div>`;
+  `<div class="empty"><div class="empty-symbol">${icon('leaf')}</div><h3>${e(title)}</h3><p>${e(tr(description))}</p>${button}</div>`;
 export const heading = (title, sub = '', buttons = '') =>
-  `<div class="page-heading"><div><div class="eyebrow">पुरोहित मित्र <span>/</span> आपली दैनंदिनी</div><h1 tabindex="-1" id="page-title">${e(title)}</h1>${sub ? `<p>${e(sub)}</p>` : ''}</div>${buttons ? `<div class="actions">${buttons}</div>` : ''}</div>`;
+  html`<div class="page-heading">
+    <div>
+      <div class="eyebrow">पुरोहित मित्र <span>/</span> आपली दैनंदिनी</div>
+      <h1 tabindex="-1" id="page-title">${e(title)}</h1>
+      ${sub ? `<p>${e(tr(sub))}</p>` : ''}
+    </div>
+    ${buttons ? `<div class="actions">${buttons}</div>` : ''}
+  </div>`;
 export const panel = (title, body, extra = '') =>
   `<section class="panel"><div class="panel-heading"><h2>${title}</h2>${extra}</div>${body}</section>`;
 let toastTimer;
@@ -73,15 +81,21 @@ export function toast(message, error = false) {
 }
 export function errorText(err) {
   if (err?.name === 'QuotaExceededError')
-    return 'या साधनातील जागा अपुरी आहे. आधी बॅकअप घ्या आणि जागा मोकळी करा.';
+    return tr('या साधनातील जागा अपुरी आहे. आधी बॅकअप घ्या आणि जागा मोकळी करा.');
   if (err?.name === 'AbortError' || err?.name === 'TimeoutError')
-    return 'विनंती पूर्ण झाली नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.';
-  return err?.message || 'प्रक्रिया पूर्ण झाली नाही. पुन्हा प्रयत्न करा.';
+    return tr('विनंती पूर्ण झाली नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.');
+  return err?.message || tr('प्रक्रिया पूर्ण झाली नाही. पुन्हा प्रयत्न करा.');
 }
 export function showDialog(title, body, { wide = false, onSubmit = null, onOpen = null } = {}) {
   const d = $('#editor');
   d.className = wide ? 'wide' : '';
-  d.innerHTML = `<div class="dialog-heading"><h2 id="dialog-title">${e(title)}</h2><button type="button" class="icon-btn" data-action="close-dialog" aria-label="बंद करा">${icon('close')}</button></div><div class="dialog-body">${body}</div>`;
+  d.innerHTML = html`<div class="dialog-heading">
+      <h2 id="dialog-title">${e(title)}</h2>
+      <button type="button" class="icon-btn" data-action="close-dialog" aria-label="बंद करा">
+        ${icon('close')}
+      </button>
+    </div>
+    <div class="dialog-body">${body}</div>`;
   d.onclose = () => {
     if (!d.open) d.innerHTML = '';
   };
@@ -107,12 +121,21 @@ export function showDialog(title, body, { wide = false, onSubmit = null, onOpen 
   else d.querySelector('input:not([type="hidden"]),button,select')?.focus();
   onOpen?.(d);
 }
-export const formFooter = (label = 'जतन करा') =>
-  `<p class="form-error" role="alert"></p><div class="form-footer">${action('बंद करा', 'close-dialog', { class: 'btn secondary' })}<button class="btn primary" type="submit">${icon('check')}${e(label)}</button></div>`;
-export function confirmDialog(title, text, label = 'होय, पुढे जा', danger = false) {
+export const formFooter = (label = tr('जतन करा')) =>
+  `<p class="form-error" role="alert"></p><div class="form-footer">${action(tr('बंद करा'), 'close-dialog', { class: 'btn secondary' })}<button class="btn primary" type="submit">${icon('check')}${e(tr(label))}</button></div>`;
+export function confirmDialog(title, text, label = tr('होय, पुढे जा'), danger = false) {
   return new Promise((resolve) => {
     const d = $('#confirmation');
-    d.innerHTML = `<div class="dialog-heading"><h2 id="confirm-title">${e(title)}</h2></div><div class="dialog-body"><p class="confirm-text">${e(text)}</p><div class="actions end"><button class="btn secondary" id="confirm-no">नको</button><button class="btn ${danger ? 'danger' : 'primary'}" id="confirm-yes">${e(label)}</button></div></div>`;
+    d.innerHTML = html`<div class="dialog-heading"><h2 id="confirm-title">${e(title)}</h2></div>
+      <div class="dialog-body">
+        <p class="confirm-text">${e(text)}</p>
+        <div class="actions end">
+          <button class="btn secondary" id="confirm-no">नको</button
+          ><button class="btn ${danger ? 'danger' : 'primary'}" id="confirm-yes">
+            ${e(tr(label))}
+          </button>
+        </div>
+      </div>`;
     d.oncancel = (ev) => {
       ev.preventDefault();
       d.close();

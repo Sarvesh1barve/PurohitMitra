@@ -1,3 +1,4 @@
+import { tr, html, locale, language, setLanguage, labels, categoryLabel } from './i18n.js';
 /* Versioned local storage. The original V2 `state` record is never changed. */
 export const VERSION = 3;
 export const uid = () => crypto.randomUUID();
@@ -60,6 +61,7 @@ export function emptyState() {
       setupDone: false,
       driveClient: '',
       driveSchedule: 'manual',
+      language: 'mr',
     },
     lastExport: null,
     lastDrive: null,
@@ -68,7 +70,7 @@ export function emptyState() {
   };
 }
 const fail = () => {
-  throw Error('बॅकअपमधील माहिती अपूर्ण किंवा अवैध आहे. मूळ फाईल तपासा.');
+  throw Error(tr('बॅकअपमधील माहिती अपूर्ण किंवा अवैध आहे. मूळ फाईल तपासा.'));
 };
 const str = (x, max = 2000) => typeof x === 'string' && x.length <= max;
 const num = (x, max = 1e9) => typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= max;
@@ -124,7 +126,8 @@ export function validate(x) {
     !num(settings.buffer, 360) ||
     typeof settings.hideMoney !== 'boolean' ||
     typeof settings.setupDone !== 'boolean' ||
-    !['manual', 'monthly'].includes(settings.driveSchedule)
+    !['manual', 'monthly'].includes(settings.driveSchedule) ||
+    (settings.language !== undefined && !['mr', 'en'].includes(settings.language))
   )
     fail();
   if (settings.driveClient && !/^[\w.-]+\.apps\.googleusercontent\.com$/.test(settings.driveClient))
@@ -334,6 +337,7 @@ export function migrate(raw) {
       'setupDone',
       'driveClient',
       'driveSchedule',
+      'language',
     ]);
     return validate(clean);
   }
@@ -458,7 +462,7 @@ function completed(tx) {
   return new Promise((resolve, reject) => {
     tx.oncomplete = resolve;
     tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error || Error('साठवण प्रक्रिया थांबली.'));
+    tx.onabort = () => reject(tx.error || Error(tr('साठवण प्रक्रिया थांबली.')));
   });
 }
 export async function openData() {
@@ -497,7 +501,7 @@ export async function reloadData() {
 }
 let saving = false;
 export async function change(fn, { restore = false } = {}) {
-  if (saving) throw Error('माहिती जतन होत आहे. क्षणभर थांबा.');
+  if (saving) throw Error(tr('माहिती जतन होत आहे. क्षणभर थांबा.'));
   saving = true;
   try {
     const baseline = state,
@@ -525,7 +529,7 @@ export async function change(fn, { restore = false } = {}) {
     } catch (e) {
       if (conflict) {
         await reloadData();
-        throw Error('दुसऱ्या टॅबमध्ये माहिती बदलली. नवीन माहिती उघडली आहे; पुन्हा जतन करा.');
+        throw Error(tr('दुसऱ्या टॅबमध्ये माहिती बदलली. नवीन माहिती उघडली आहे; पुन्हा जतन करा.'));
       }
       throw e;
     }

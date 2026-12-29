@@ -1,27 +1,28 @@
+import { tr, html, locale, language, setLanguage, labels, categoryLabel } from './i18n.js';
 import { state, dateKey, parseDate, validDate, uid } from './data.js';
 export const minutes = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 export const clock = (n) =>
   `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
 export const formatDate = (s, options = { dateStyle: 'long' }) =>
-  new Intl.DateTimeFormat('mr-IN', options).format(typeof s === 'string' ? parseDate(s) : s);
+  new Intl.DateTimeFormat(locale(), options).format(typeof s === 'string' ? parseDate(s) : s);
 export const formatTime = (t) =>
   t
-    ? new Intl.DateTimeFormat('mr-IN', { hour: 'numeric', minute: '2-digit' }).format(
+    ? new Intl.DateTimeFormat(locale(), { hour: 'numeric', minute: '2-digit' }).format(
         new Date(`2000-01-01T${t}:00`),
       )
-    : 'वेळ ठरायची आहे';
+    : tr('वेळ ठरायची आहे');
 export const rupees = (v) =>
-  new Intl.NumberFormat('mr-IN', {
+  new Intl.NumberFormat(locale(), {
     style: 'currency',
     currency: 'INR',
     maximumFractionDigits: 2,
   }).format(v);
-export const statuses = {
-  tentative: 'तात्पुरते',
-  confirmed: 'निश्चित',
-  completed: 'पूर्ण',
-  cancelled: 'रद्द',
-};
+export const statuses = labels({
+  tentative: tr('तात्पुरते'),
+  confirmed: tr('निश्चित'),
+  completed: tr('पूर्ण'),
+  cancelled: tr('रद्द'),
+});
 export const sortBookings = (bs) =>
   [...bs].sort(
     (a, b) =>
@@ -65,30 +66,30 @@ export function availability(date, source = state) {
         : 'partial';
   return { slots, unknown, kind, tentative: bookings.some((b) => b.status === 'tentative'), total };
 }
-export const availabilityLabels = {
-  free: 'उपलब्ध',
-  partial: 'काही वेळ उपलब्ध',
-  full: 'वेळ भरलेली',
-  blocked: 'वैयक्तिक वेळ राखीव',
-  unknown: 'वेळेची खात्री करा',
-};
+export const availabilityLabels = labels({
+  free: tr('उपलब्ध'),
+  partial: tr('काही वेळ उपलब्ध'),
+  full: tr('वेळ भरलेली'),
+  blocked: tr('वैयक्तिक वेळ राखीव'),
+  unknown: tr('वेळेची खात्री करा'),
+});
 export function warnings(b, source = state) {
   if (b.status === 'cancelled') return [];
   const out = [];
   if (!b.start || !b.end) {
-    out.push('वेळ ठरलेली नाही. या दिवसाची उपलब्धता स्वतः खात्री करून सांगा.');
+    out.push(tr('वेळ ठरलेली नाही. या दिवसाची उपलब्धता स्वतः खात्री करून सांगा.'));
     return out;
   }
   const start = minutes(b.start),
     end = minutes(b.end),
     pad = b.buffer ?? source.settings.buffer;
   if (b.start < source.settings.workStart || b.end > source.settings.workEnd)
-    out.push('हे कार्य ठरवलेल्या कामाच्या वेळेबाहेर आहे.');
+    out.push(tr('हे कार्य ठरवलेल्या कामाच्या वेळेबाहेर आहे.'));
   const others = source.bookings.filter(
     (x) => x.id !== b.id && x.date === b.date && x.status !== 'cancelled',
   );
   if (others.some((x) => !x.start || !x.end))
-    out.push('या दिवशी आणखी एका कार्याची वेळ ठरायची आहे.');
+    out.push(tr('या दिवशी आणखी एका कार्याची वेळ ठरायची आहे.'));
   if (
     others.some(
       (x) =>
@@ -98,11 +99,11 @@ export function warnings(b, source = state) {
         end + Math.max(pad, x.buffer ?? source.settings.buffer) > minutes(x.start),
     )
   )
-    out.push('दुसऱ्या कार्याशी किंवा प्रवासाच्या वेळेशी संघर्ष आहे.');
+    out.push(tr('दुसऱ्या कार्याशी किंवा प्रवासाच्या वेळेशी संघर्ष आहे.'));
   if (
     source.blocks.some((x) => x.date === b.date && start < minutes(x.end) && end > minutes(x.start))
   )
-    out.push('या वेळेत वैयक्तिक वेळ राखून ठेवली आहे.');
+    out.push(tr('या वेळेत वैयक्तिक वेळ राखून ठेवली आहे.'));
   return out;
 }
 export function recurringDates(start, mode, count) {
@@ -112,7 +113,7 @@ export function recurringDates(start, mode, count) {
     count < 1 ||
     count > 366
   )
-    throw Error('पुनरावृत्तीचे तपशील तपासा.');
+    throw Error(tr('पुनरावृत्तीचे तपशील तपासा.'));
   const base = parseDate(start),
     dates = [];
   for (let i = 0; i < count; i++) {
@@ -126,7 +127,7 @@ export function recurringDates(start, mode, count) {
       d.setDate(Math.min(base.getDate(), last));
     }
     const key = dateKey(d);
-    if (!validDate(key)) throw Error('तारीख समर्थित मर्यादेबाहेर आहे.');
+    if (!validDate(key)) throw Error(tr('तारीख समर्थित मर्यादेबाहेर आहे.'));
     dates.push(key);
   }
   return dates;
@@ -149,7 +150,10 @@ export function searchBookings(query, source = state) {
   );
 }
 export function materialText(b) {
-  return `${b.category}\n${formatDate(b.date)} · ${b.person}\n\nसाहित्याची यादी\n${b.materials.map((m) => `${m.done ? '✓' : '□'} ${m.text}`).join('\n')}\n\nजबाबदारी: ${{ guruji: 'गुरुजी', yajman: 'यजमान', both: 'दोघेही' }[b.responsibility]}\n${b.notes || ''}\nपरंपरेनुसार यादीत आवश्यक बदल करावेत.`;
+  return html`${b.category} ${formatDate(b.date)} · ${b.person} साहित्याची यादी
+  ${b.materials.map((m) => `${m.done ? '✓' : '□'} ${m.text}`).join('\n')} जबाबदारी:
+  ${{ guruji: tr('गुरुजी'), yajman: tr('यजमान'), both: tr('दोघेही') }[b.responsibility]}
+  ${b.notes || ''} परंपरेनुसार यादीत आवश्यक बदल करावेत.`;
 }
 export function download(name, text, type = 'application/json') {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -221,7 +225,7 @@ export function calendarFile(b) {
   lines.push(
     `SUMMARY:${icsEscape(b.category + ' · ' + b.person)}`,
     `LOCATION:${icsEscape(b.place)}`,
-    `DESCRIPTION:${icsEscape([b.phone, b.notes, b.reminder, !b.start || !b.end ? 'वेळ निश्चित करणे बाकी' : ''].filter(Boolean).join('\n'))}`,
+    `DESCRIPTION:${icsEscape([b.phone, b.notes, b.reminder, !b.start || !b.end ? tr('वेळ निश्चित करणे बाकी') : ''].filter(Boolean).join('\n'))}`,
     `STATUS:${b.status === 'cancelled' ? 'CANCELLED' : b.status === 'tentative' || !b.start || !b.end ? 'TENTATIVE' : 'CONFIRMED'}`,
   );
   if (b.start && b.end && b.reminder)

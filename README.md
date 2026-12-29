@@ -2,7 +2,13 @@
 
 **आपल्या धार्मिक कार्यांचे डिजिटल व्यवस्थापन**
 
-A free, Marathi, offline-first PWA for Guruji. No mandatory account, backend, analytics, ads, paid service, or runtime dependency. User records stay in IndexedDB on the device. The optional Drive integration runs only when explicitly configured and authorized.
+A free, Marathi and English, offline-first PWA for Guruji. No mandatory account, backend, analytics, ads, paid service, or runtime dependency. User records stay in IndexedDB on the device. The optional Drive integration runs only when explicitly configured and authorized.
+
+## Language and booking selection
+
+Use the **मराठी / English** selector in the header, or the language setting in your profile. The preference is saved in IndexedDB, included in backups, and works offline. Navigation, forms, dialogs, errors, help, reports, sharing copy, dates and amounts follow the chosen language. Names, addresses, personal notes and custom work names remain exactly as entered. Starter pooja labels have English display names without rewriting the stored category names. Native date/time pickers and browser permission dialogs use the browser's own language.
+
+The booking form uses a standard native **Pooja / work type** dropdown, including active categories and the current historical category when editing. Choose **+ New pooja / work type** to enter a new name. Selecting an existing category applies its duration, Dakshina, preparation, travel buffer and materials defaults. This replaces the old browser-dependent `datalist` autocomplete.
 
 ## Run locally
 
@@ -79,6 +85,6 @@ Times are floating device-local Gregorian dates/times, including `.ics` exports.
 
 ## Maintenance and safety
 
-The code is ES modules: `data.js` (schema/migration/atomic storage), `domain.js` (availability/recurrence/exports), `editors.js` (booking/master dialogs), `backup.js` (Web Crypto and GIS/Drive), `ui.js` (escaped templates/dialogs), `app.js` (views and actions). Imported/user text is HTML-escaped, map links require HTTPS, CSV cells are neutralized, and Drive tokens/passwords never enter the exported schema. Third parties are contacted only for an explicitly selected link/share/Google connection. GitHub naturally receives the request to load static app assets.
+The code is ES modules: `data.js` (schema/migration/atomic storage), `domain.js` (availability/recurrence/exports), `editors.js` (booking/master dialogs), `backup.js` (Web Crypto and GIS/Drive), `ui.js` (escaped templates/dialogs), `app.js` (views and actions), and `i18n.js` / `translations-en.js` (local application translations). Add new UI copy to the translation dictionary and use `tr()` or the `html` template tag; keep user content in escaped interpolation values rather than translating records. Imported/user text is HTML-escaped, map links require HTTPS, CSV cells are neutralized, and Drive tokens/passwords never enter the exported schema. Third parties are contacted only for an explicitly selected link/share/Google connection. GitHub naturally receives the request to load static app assets.
 
 For updates, edit source, bump `RELEASE` in `sw.js`, run `npm run check` and `npm run build`, then commit/push `main`. Users accept the update banner after saving forms. Schema changes need a new migration that retains old records. Do not publish backups, personal data, OAuth tokens, passwords or client secrets. Client IDs are public configuration, not credentials. IndexedDB is shared by same-origin apps; use a trusted browser/profile. There is no centralized sync or automatic cross-device merge.

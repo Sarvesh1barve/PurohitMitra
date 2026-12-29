@@ -9,6 +9,8 @@ const files = [
   'ui.js',
   'editors.js',
   'backup.js',
+  'i18n.js',
+  'translations-en.js',
   'sw.js',
   'manifest.json',
   'brand.svg',
