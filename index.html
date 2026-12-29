@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="mr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#73382f" />
+    <meta
+      name="description"
+      content="पुरोहित मित्र — आपल्या धार्मिक कार्यांचे डिजिटल व्यवस्थापन. दिनदर्शिका, यजमान, दक्षिणा आणि सुरक्षित बॅकअप. ऑफलाइनही उपलब्ध."
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" href="./brand.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <link rel="stylesheet" href="./style.css" />
+    <title>पुरोहित मित्र — आपल्या धार्मिक कार्यांचे डिजिटल व्यवस्थापन</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">मुख्य माहितीकडे जा</a>
+    <aside id="sidebar"></aside>
+    <div id="workspace">
+      <header id="topbar"></header>
+      <div id="update-banner" hidden></div>
+      <main id="main" tabindex="-1">
+        <div class="loading">
+          <div class="brand-seal">श्री</div>
+          <h1>पुरोहित मित्र</h1>
+          <p>आपली दैनंदिनी उघडत आहे…</p>
+        </div>
+      </main>
+      <footer class="site-footer">
+        <span>श्रद्धेला साथ. नियोजनाला सोपेपणा.</span
+        ><span>आपली माहिती, आपल्याच साधनात. <span aria-hidden="true">✧</span></span>
+      </footer>
+    </div>
+    <nav id="mobile-nav" aria-label="मुख्य विभाग"></nav>
+    <dialog id="editor" aria-labelledby="dialog-title"></dialog>
+    <dialog id="confirmation" aria-labelledby="confirm-title"></dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="print-content"></div>
+    <noscript>हे अॅप वापरण्यासाठी आपल्या ब्राउझरमध्ये JavaScript सुरू करा.</noscript>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

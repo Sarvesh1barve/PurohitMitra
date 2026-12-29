@@ -1,0 +1,12 @@
+{
+  "name": "purohit-mitra",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first Marathi PWA for Guruji. Zero runtime dependencies.",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "node --check app.js && node --check data.js && node --check domain.js && node --check ui.js && node --check editors.js && node --check backup.js && node --check sw.js"
+  }
+}
